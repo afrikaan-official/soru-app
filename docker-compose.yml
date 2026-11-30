@@ -1,0 +1,46 @@
+# Bu dosya YALNIZCA yerel gelistirme icindir.
+#
+# Uretimde Dokploy kullanilacak: Postgres orada kendi servisi olarak kosar,
+# yalnizca internal network'te goruner ve public porta HIC cikmaz. Asagidaki
+# 5433 port eslemesi sadece yerelde psql ile bakabilmek icin var.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: soruapp
+      POSTGRES_PASSWORD: devpass
+      POSTGRES_DB: soruapp
+      # Gun donumunu Turkiye saatine sabitle; gunluk kota hesabi buna bagli.
+      TZ: Europe/Istanbul
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Ilk acilista alfabetik sirayla kosar: 001 -> 002 -> 003
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U soruapp -d soruapp"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./api
+    environment:
+      APP_ENV: dev
+      PORT: 8080
+      DATABASE_URL: postgres://soruapp:devpass@db:5432/soruapp?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      TZ: Europe/Istanbul
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,4 @@
+.env
+api/api
+api/bin/
+.DS_Store

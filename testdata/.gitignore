@@ -1,0 +1,5 @@
+# Soru fotograflari repoya GIRMEZ: baskasinin sinav sorulari (telif) ve
+# gereksiz depo sismesi. Yalnizca bu dosya versiyonlanir.
+*
+!.gitignore
+!README.md
