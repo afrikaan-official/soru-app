@@ -112,6 +112,29 @@ cizer, ama App Attest / Play Integrity yayin oncesi zorunlu olmaya devam eder.
 - Anthropic kredisi gercekten biterse: cagri hata doner, kota iade edilir,
   ogrenci "su an cozemiyoruz" mesajini gorur.
 
+### Fatura cikmaz garantisi
+
+Kaan'in sarti: Edge Function cagrilari (ve hicbir kalem) fatura cikarmamali.
+
+- Supabase Free'de kota asimi **ucretlendirilmez**; surekli asimda once ek
+  sure, sonra Fair Use Policy ile servis kisitlanir. Yani risk fatura degil,
+  uygulamanin durmasi.
+- Supabase organizasyonuna **odeme yontemi eklenmez, plan yukseltilmez.**
+  Anthropic tarafinda ek kredi alinmaz, otomatik yukleme acilmaz. Iki taraf da
+  tavanda durur, fatura kesmez.
+- Pay hesabi: cozum basina 2-3 cagri (solve, answer, nadiren flag). 100 USD
+  kredi ~3.000 yeni cozum/ay -> ~10-15 bin cagri. Kota 500 bin; ~35 kat pay.
+  Darbogaz AI kredisi, onu butce bekcisi tutuyor.
+- Istemci gereksiz cagri yapmaz: acilista `/me` yok (token gecerliligi yerelde
+  `expires_at`'ten), `/topics` istemcide kullanilmiyor.
+- Kota / butce / hiz siniri reddi AI'a gitmeden tek SQL ile doner.
+- Cagri sayisini kendimiz sayariz: `api` her istekte `request_counts(day)`
+  satirini bir arttirir (tek UPSERT; Supabase'in kullanim API'sine baglanmamak
+  icin). Gece calisan GitHub Actions isi (yedekle ayni) bu ayki toplam cagri
+  veya `pg_database_size` kotanin %50'sini gecerse basarisiz olur -> GitHub
+  e-postasi uyari olarak gelir. Ek servis yok. (Gateway'de JWT dogrulamasinda
+  reddedilen istekler bu sayaca girmez; payin buyuklugu bunu tolere eder.)
+
 ### Hiz siniri
 
 Bellek ici limiter cok kopyali ortamda calismaz. Yerine: `solve` oncesi
@@ -186,6 +209,7 @@ README ve CLAUDE.md yeni yapiya gore guncellenir.
 - AI icin Max planin 100 USD aylik kredisi.
 - Gunluk butce dolunca ucretsizler durur, premium devam eder.
 - RevenueCat sonra konusulacak.
+- Edge Function cagrilari dahil hicbir kalem fatura cikarmamali.
 
 ## Claude'un kararlari (kontrol icin)
 
